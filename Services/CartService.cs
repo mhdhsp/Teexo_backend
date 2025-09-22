@@ -72,7 +72,11 @@ namespace ECommerceBackend.Services
             cart = await _context.Cart.FirstOrDefaultAsync(x => x.UserId == UserId);
             var existing = await _context.CartItem.FirstOrDefaultAsync(x => x.CartId == cart.CartId && x.Pdtid == item.PdtId);
             if (existing != null)
-                return new CommonResponse<CartItemModel?>(400, "item already exist in cart", null);
+            {
+                existing.Quantity += item.Quantity;
+                await _context.SaveChangesAsync();
+                return new CommonResponse<CartItemModel?>(201, "item added succefuly", null);
+            }
             var newItem = new CartItemModel
             {
                 CartId = cart.CartId,
